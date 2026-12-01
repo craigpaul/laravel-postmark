@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-01
+
+### Fixed
+- Sends HTML bodies that happen to be valid JSON as regular mail [`#159`](https://github.com/craigpaul/laravel-postmark/pull/159)
+
 ## [4.0.0] - 2026-08-18
 
 ### Changed
@@ -474,7 +479,8 @@
 ### Added
 - Adds package skeleton. [`2f6fe84bcc`](https://github.com/craigpaul/laravel-postmark/commit/2f6fe84bcc)
 
-[Unreleased]: https://github.com/craigpaul/laravel-postmark/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/craigpaul/laravel-postmark/compare/v4.0.1...HEAD
+[4.0.1]: https://github.com/craigpaul/laravel-postmark/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/craigpaul/laravel-postmark/compare/v3.4.1...v4.0.0
 [3.4.1]: https://github.com/craigpaul/laravel-postmark/compare/v3.4.0...v3.4.1
 [3.4.0]: https://github.com/craigpaul/laravel-postmark/compare/v3.3.1...v3.4.0
