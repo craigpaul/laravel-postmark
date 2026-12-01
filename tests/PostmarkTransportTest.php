@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
@@ -308,6 +309,59 @@ class PostmarkTransportTest extends TestCase
                 && empty($request['TemplateAlias'])
                 && $request['TemplateModel'] === $template->getModel();
         });
+    }
+
+    public function testTemplatedMailableWithoutTemplateIsNotSentAsRegularMessage()
+    {
+        $factory = $this->fakeSuccessfulTemplate(Template::create());
+
+        $factory->preventStrayRequests();
+
+        Mail::to('user@example.com')->send(new TemplatedMailable());
+
+        $factory->assertSent(function (Request $request) {
+            return $request->url() === 'https://api.postmarkapp.com/email/withTemplate';
+        });
+    }
+
+    #[DataProvider('htmlBodiesThatAreValidJson')]
+    public function testTransportSendsHtmlBodyThatIsValidJsonAsRegularMessage(string $htmlBody)
+    {
+        $email = Email::createBasic();
+
+        $message = $this->newMessage()
+            ->subject($email->getSubject())
+            ->to($email->getToAddress(), $email->getToName())
+            ->from($email->getFrom())
+            ->html($htmlBody);
+
+        $symfonyMessage = $message->getSymfonyMessage();
+
+        $factory = $this->fakeSuccessfulEmail($email);
+
+        $factory->preventStrayRequests();
+
+        $sentMessage = $this->sendMessage($symfonyMessage);
+
+        $this->assertSame($email->getMessageId(), $sentMessage->getMessageId());
+
+        $factory->assertSent(function (Request $request) use ($email, $htmlBody) {
+            return $request->url() === 'https://api.postmarkapp.com/email'
+                && $request['Subject'] === $email->getSubject()
+                && $request['HtmlBody'] === $htmlBody
+                && ! isset($request['TemplateModel']);
+        });
+    }
+
+    public static function htmlBodiesThatAreValidJson(): array
+    {
+        return [
+            'number' => ['123456'],
+            'boolean' => ['true'],
+            'list' => ['["first","second"]'],
+            'object' => ['{"status":"ok"}'],
+            'object with an id and other keys' => ['{"id":1,"status":"ok"}'],
+        ];
     }
 
     protected function getMessageStreamId(): ?string
