@@ -203,8 +203,8 @@ class PostmarkTransport implements TransportInterface
         $content = json_decode($email->getHtmlBody() ?? '', flags: JSON_OBJECT_AS_ARRAY);
 
         // A regular HTML body can be valid JSON too (a number, a list, any object). Only treat
-        // the message as templated when the body is the object the postmark::template view renders.
-        if (! is_array($content) || $content === [] || array_diff_key($content, self::TEMPLATE_KEYS) !== []) {
+        // the message as templated when the body has no keys other than those the postmark::template view renders.
+        if (! is_array($content) || array_diff_key($content, self::TEMPLATE_KEYS) !== []) {
             return null;
         }
 

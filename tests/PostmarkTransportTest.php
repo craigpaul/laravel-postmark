@@ -311,6 +311,19 @@ class PostmarkTransportTest extends TestCase
         });
     }
 
+    public function testTemplatedMailableWithoutTemplateIsNotSentAsRegularMessage()
+    {
+        $factory = $this->fakeSuccessfulTemplate(Template::create());
+
+        $factory->preventStrayRequests();
+
+        Mail::to('user@example.com')->send(new TemplatedMailable());
+
+        $factory->assertSent(function (Request $request) {
+            return $request->url() === 'https://api.postmarkapp.com/email/withTemplate';
+        });
+    }
+
     #[DataProvider('htmlBodiesThatAreValidJson')]
     public function testTransportSendsHtmlBodyThatIsValidJsonAsRegularMessage(string $htmlBody)
     {
