@@ -38,7 +38,6 @@ class PostmarkTransport implements TransportInterface
         'reply-to',
     ];
 
-    // The only keys the postmark::template view renders into a templated message's HTML body.
     protected const TEMPLATE_KEYS = [
         'id' => true,
         'alias' => true,
@@ -202,8 +201,6 @@ class PostmarkTransport implements TransportInterface
     {
         $content = json_decode($email->getHtmlBody() ?? '', flags: JSON_OBJECT_AS_ARRAY);
 
-        // A regular HTML body can be valid JSON too (a number, a list, any object). Only treat
-        // the message as templated when the body has no keys other than those the postmark::template view renders.
         if (! is_array($content) || array_diff_key($content, self::TEMPLATE_KEYS) !== []) {
             return null;
         }
